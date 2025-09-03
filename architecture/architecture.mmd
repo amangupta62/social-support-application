@@ -1,0 +1,120 @@
+graph TB
+    %% User Interface Layer
+    subgraph "User Interface Layer"
+        UI[Streamlit UI]
+        UI --> Step1[Step 1: Document Intake]
+        UI --> Step2[Step 2: Run Processing]
+        UI --> Step3[Step 3: View Results]
+        UI --> Step4[Step 4: Chat Interface]
+    end
+
+    %% API Layer
+    subgraph "API Layer"
+        API[FastAPI Server]
+        API --> Intake[POST /intake]
+        API --> Run[POST /run/{case_id}]
+        API --> Status[GET /status/{case_id}]
+        API --> Result[GET /result/{case_id}]
+        API --> Chat[POST /chat]
+    end
+
+    %% Orchestration Layer
+    subgraph "Orchestration Layer"
+        Orchestrator[Orchestrator Agent]
+        Orchestrator --> Extract[Extraction Agent]
+        Orchestrator --> Validate[Validation Agent]
+        Orchestrator --> Eligibility[Eligibility Agent]
+        Orchestrator --> Decision[Decision Agent]
+    end
+
+    %% Services Layer
+    subgraph "Services Layer"
+        OCR[OCR Service]
+        NLP[NLP Service]
+        RAG[RAG Service]
+        Vector[Vector Store]
+        Obs[Observability Service]
+    end
+
+    %% ML Pipeline
+    subgraph "ML Pipeline"
+        Features[Feature Engineering]
+        Model[ML Model]
+        Training[Model Training]
+        Inference[Model Inference]
+    end
+
+    %% Storage Layer
+    subgraph "Storage Layer"
+        Files[Local File System]
+        Chroma[ChromaDB]
+        DB[(PostgreSQL)]
+        ModelStore[Model Storage]
+    end
+
+    %% External Services
+    subgraph "External Services"
+        Ollama[Ollama LLM]
+        Langfuse[Langfuse Observability]
+    end
+
+    %% Connections
+    UI --> API
+    API --> Orchestrator
+    
+    Extract --> OCR
+    Extract --> NLP
+    Validate --> NLP
+    Eligibility --> Model
+    Decision --> RAG
+    
+    OCR --> Files
+    NLP --> Files
+    RAG --> Vector
+    Vector --> Chroma
+    Obs --> Langfuse
+    
+    Model --> ModelStore
+    Training --> ModelStore
+    Inference --> ModelStore
+    
+    API --> DB
+    Orchestrator --> Obs
+    
+    RAG --> Ollama
+    Chat --> Ollama
+    
+    %% Data Flow Annotations
+    Step1 -.->|Upload Documents| Intake
+    Step2 -.->|Start Processing| Run
+    Step3 -.->|View Decision| Result
+    Step4 -.->|Ask Questions| Chat
+    
+    Intake -.->|Store Files| Files
+    Run -.->|Process Case| Orchestrator
+    Status -.->|Check Progress| Orchestrator
+    Result -.->|Get Results| Orchestrator
+    Chat -.->|Generate Response| RAG
+    
+    Extract -.->|Extract Data| OCR
+    Extract -.->|Parse Text| NLP
+    Validate -.->|Check Consistency| NLP
+    Eligibility -.->|Predict Probability| Model
+    Decision -.->|Apply Rules| RAG
+    
+    %% Styling
+    classDef uiLayer fill:#e1f5fe
+    classDef apiLayer fill:#f3e5f5
+    classDef orchestrationLayer fill:#e8f5e8
+    classDef servicesLayer fill:#fff3e0
+    classDef mlLayer fill:#fce4ec
+    classDef storageLayer fill:#f1f8e9
+    classDef externalLayer fill:#fff8e1
+    
+    class UI,Step1,Step2,Step3,Step4 uiLayer
+    class API,Intake,Run,Status,Result,Chat apiLayer
+    class Orchestrator,Extract,Validate,Eligibility,Decision orchestrationLayer
+    class OCR,NLP,RAG,Vector,Obs servicesLayer
+    class Features,Model,Training,Inference mlLayer
+    class Files,Chroma,DB,ModelStore storageLayer
+    class Ollama,Langfuse externalLayer

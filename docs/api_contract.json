@@ -1,0 +1,569 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Social Support Application Workflow API",
+    "description": "API for automating social support application workflows using AI agents",
+    "version": "1.0.0",
+    "contact": {
+      "name": "API Support",
+      "email": "support@socialsupport.gov"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8000",
+      "description": "Development server"
+    }
+  ],
+  "paths": {
+    "/": {
+      "get": {
+        "summary": "Root endpoint",
+        "description": "Get API information and status",
+        "responses": {
+          "200": {
+            "description": "API information",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {"type": "string"},
+                    "version": {"type": "string"},
+                    "status": {"type": "string"},
+                    "docs": {"type": "string"},
+                    "health": {"type": "string"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health check",
+        "description": "Check API health and service status",
+        "responses": {
+          "200": {
+            "description": "Health status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "string"},
+                    "timestamp": {"type": "string"},
+                    "version": {"type": "string"},
+                    "services": {
+                      "type": "object",
+                      "properties": {
+                        "orchestrator": {"type": "string"},
+                        "rag_service": {"type": "string"},
+                        "observability": {"type": "string"}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/intake": {
+      "post": {
+        "summary": "Document intake",
+        "description": "Upload documents for social support application processing",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "application_form": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Application form PDF"
+                  },
+                  "bank_statement": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Bank statement PDF"
+                  },
+                  "emirates_id": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Emirates ID image or PDF"
+                  },
+                  "resume": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Resume or CV PDF"
+                  },
+                  "assets_liabilities": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Assets and liabilities Excel or PDF"
+                  },
+                  "credit_report": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Credit report PDF"
+                  },
+                  "applicant_name": {
+                    "type": "string",
+                    "description": "Applicant name (optional)"
+                  },
+                  "notes": {
+                    "type": "string",
+                    "description": "Additional notes (optional)"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Intake successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/run/{case_id}": {
+      "post": {
+        "summary": "Run orchestration",
+        "description": "Start processing workflow for a case",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Case ID"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunOrchestrationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Orchestration started",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunOrchestrationResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Case not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/status/{case_id}": {
+      "get": {
+        "summary": "Get case status",
+        "description": "Get current status and progress of a case",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Case ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Case status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatusResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Case not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/result/{case_id}": {
+      "get": {
+        "summary": "Get case result",
+        "description": "Get complete case result and decision packet",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Case ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Case result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Case processing not complete",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Case not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chat": {
+      "post": {
+        "summary": "Chat with system",
+        "description": "Ask questions about a case using natural language",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Chat response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Case not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases": {
+      "get": {
+        "summary": "List cases",
+        "description": "Get list of all cases",
+        "responses": {
+          "200": {
+            "description": "List of cases",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "case_id": {"type": "string"},
+                      "status": {"type": "string"},
+                      "created_at": {"type": "string"},
+                      "updated_at": {"type": "string"},
+                      "document_count": {"type": "integer"}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{case_id}": {
+      "delete": {
+        "summary": "Delete case",
+        "description": "Delete a case and its associated files",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Case ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Case deleted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {"type": "string"}
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Case not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "IntakeResponse": {
+        "type": "object",
+        "properties": {
+          "success": {"type": "boolean"},
+          "message": {"type": "string"},
+          "timestamp": {"type": "string"},
+          "case_id": {"type": "string"},
+          "documents_received": {"type": "integer"},
+          "estimated_processing_time": {"type": "string"}
+        }
+      },
+      "RunOrchestrationRequest": {
+        "type": "object",
+        "properties": {
+          "case_id": {"type": "string"},
+          "force_retry": {"type": "boolean", "default": false}
+        }
+      },
+      "RunOrchestrationResponse": {
+        "type": "object",
+        "properties": {
+          "success": {"type": "boolean"},
+          "message": {"type": "string"},
+          "timestamp": {"type": "string"},
+          "case_id": {"type": "string"},
+          "status": {"type": "string"},
+          "estimated_completion_time": {"type": "string"}
+        }
+      },
+      "StatusResponse": {
+        "type": "object",
+        "properties": {
+          "success": {"type": "boolean"},
+          "message": {"type": "string"},
+          "timestamp": {"type": "string"},
+          "case_id": {"type": "string"},
+          "status": {"type": "string"},
+          "progress_percentage": {"type": "number"},
+          "current_step": {"type": "string"},
+          "last_updated": {"type": "string"},
+          "estimated_completion": {"type": "string"}
+        }
+      },
+      "ResultResponse": {
+        "type": "object",
+        "properties": {
+          "success": {"type": "boolean"},
+          "message": {"type": "string"},
+          "timestamp": {"type": "string"},
+          "case_id": {"type": "string"},
+          "case": {
+            "type": "object",
+            "properties": {
+              "case_id": {"type": "string"},
+              "status": {"type": "string"},
+              "created_at": {"type": "string"},
+              "updated_at": {"type": "string"},
+              "documents": {"type": "array"},
+              "applicant_profile": {"type": "object"},
+              "validation_result": {"type": "object"},
+              "eligibility_result": {"type": "object"},
+              "decision_packet": {"type": "object"}
+            }
+          }
+        }
+      },
+      "ChatRequest": {
+        "type": "object",
+        "properties": {
+          "case_id": {"type": "string"},
+          "message": {"type": "string"},
+          "include_context": {"type": "boolean", "default": true}
+        },
+        "required": ["case_id", "message"]
+      },
+      "ChatResponse": {
+        "type": "object",
+        "properties": {
+          "success": {"type": "boolean"},
+          "message": {"type": "string"},
+          "timestamp": {"type": "string"},
+          "response": {"type": "string"},
+          "sources": {
+            "type": "array",
+            "items": {"type": "string"}
+          },
+          "confidence": {"type": "number"}
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "success": {"type": "boolean", "default": false},
+          "message": {"type": "string"},
+          "timestamp": {"type": "string"},
+          "error_code": {"type": "string"},
+          "details": {"type": "object"}
+        }
+      }
+    }
+  }
+}
